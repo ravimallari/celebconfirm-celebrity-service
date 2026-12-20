@@ -13,7 +13,7 @@ public interface ICelebrityService {
 
     Celebrity replaceCelebrity(Long id, Celebrity celebrity);
 
-    boolean deleteCelebrity(Long id);
+    void deleteCelebrity(Long id);
 
     boolean existsByCategoryId(Long categoryId);
 }

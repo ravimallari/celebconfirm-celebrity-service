@@ -1,5 +1,6 @@
 package com.celebconfirm.celebrityservice.services;
 
+import com.celebconfirm.celebrityservice.exceptions.CategoryNotFoundException;
 import com.celebconfirm.celebrityservice.models.CelebrityCategory;
 import com.celebconfirm.celebrityservice.models.Status;
 import jakarta.annotation.PostConstruct;
@@ -34,7 +35,11 @@ public class InMemoryCategoryService implements ICategoryService {
 
     @Override
     public CelebrityCategory getCategoryById(Long id) {
-        return store.get(id);
+        CelebrityCategory category = store.get(id);
+        if (category == null) {
+            throw new CategoryNotFoundException(id);
+        }
+        return category;
     }
 
     @Override
@@ -48,7 +53,9 @@ public class InMemoryCategoryService implements ICategoryService {
     }
 
     @Override
-    public boolean deleteCategory(Long id) {
-        return store.remove(id) != null;
+    public void deleteCategory(Long id) {
+        if (store.remove(id) == null) {
+            throw new CategoryNotFoundException(id);
+        }
     }
 }

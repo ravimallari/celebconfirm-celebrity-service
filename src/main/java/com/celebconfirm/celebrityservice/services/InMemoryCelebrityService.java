@@ -1,5 +1,6 @@
 package com.celebconfirm.celebrityservice.services;
 
+import com.celebconfirm.celebrityservice.exceptions.CelebrityNotFoundException;
 import com.celebconfirm.celebrityservice.models.Celebrity;
 import com.celebconfirm.celebrityservice.models.Status;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -32,7 +33,11 @@ public class InMemoryCelebrityService implements ICelebrityService {
 
     @Override
     public Celebrity getCelebrityById(Long id) {
-        return store.get(id);
+        Celebrity celebrity = store.get(id);
+        if (celebrity == null) {
+            throw new CelebrityNotFoundException(id);
+        }
+        return celebrity;
     }
 
     @Override
@@ -47,10 +52,7 @@ public class InMemoryCelebrityService implements ICelebrityService {
 
     @Override
     public Celebrity replaceCelebrity(Long id, Celebrity celebrity) {
-        Celebrity existing = store.get(id);
-        if (existing == null) {
-            return null;
-        }
+        Celebrity existing = getCelebrityById(id);
         celebrity.setId(id);
         celebrity.setCreatedAt(existing.getCreatedAt());
         celebrity.setLastUpdatedAt(new Date());
@@ -60,8 +62,10 @@ public class InMemoryCelebrityService implements ICelebrityService {
     }
 
     @Override
-    public boolean deleteCelebrity(Long id) {
-        return store.remove(id) != null;
+    public void deleteCelebrity(Long id) {
+        if (store.remove(id) == null) {
+            throw new CelebrityNotFoundException(id);
+        }
     }
 
     @Override
