@@ -2,6 +2,7 @@ package com.celebconfirm.celebrityservice.services;
 
 import com.celebconfirm.celebrityservice.models.Celebrity;
 import com.celebconfirm.celebrityservice.models.Status;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -12,6 +13,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 
 @Service
+@ConditionalOnProperty(name = "celebrity.source", havingValue = "memory", matchIfMissing = true)
 public class InMemoryCelebrityService implements ICelebrityService {
 
     private final Map<Long, Celebrity> store = new ConcurrentHashMap<>();
