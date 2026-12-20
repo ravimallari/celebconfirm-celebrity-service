@@ -2,6 +2,8 @@ package com.celebconfirm.celebrityservice.services;
 
 import com.celebconfirm.celebrityservice.clients.DummyJsonClient;
 import com.celebconfirm.celebrityservice.dtos.DummyJsonUserDto;
+import com.celebconfirm.celebrityservice.exceptions.CelebrityNotFoundException;
+
 import com.celebconfirm.celebrityservice.models.Celebrity;
 import com.celebconfirm.celebrityservice.models.CelebrityCategory;
 import com.celebconfirm.celebrityservice.models.Status;
@@ -38,7 +40,10 @@ public class DummyJsonCelebrityService implements ICelebrityService {
     @Override
     public Celebrity getCelebrityById(Long id) {
         DummyJsonUserDto user = client.getUser(id);
-        return user == null ? null : from(user);
+        if (user == null) {
+            throw new CelebrityNotFoundException(id);
+        }
+        return from(user);
     }
 
     @Override
@@ -49,12 +54,17 @@ public class DummyJsonCelebrityService implements ICelebrityService {
     @Override
     public Celebrity replaceCelebrity(Long id, Celebrity celebrity) {
         DummyJsonUserDto updated = client.updateUser(id, from(celebrity));
-        return updated == null ? null : from(updated);
+        if (updated == null) {
+            throw new CelebrityNotFoundException(id);
+        }
+        return from(updated);
     }
 
     @Override
-    public boolean deleteCelebrity(Long id) {
-        return client.deleteUser(id);
+    public void deleteCelebrity(Long id) {
+        if (!client.deleteUser(id)) {
+            throw new CelebrityNotFoundException(id);
+        }
     }
 
     @Override

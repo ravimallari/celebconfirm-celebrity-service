@@ -11,5 +11,5 @@ public interface ICategoryService {
 
     CelebrityCategory createCategory(CelebrityCategory category);
 
-    boolean deleteCategory(Long id);
+    void deleteCategory(Long id);
 }

@@ -4,7 +4,7 @@ import com.celebconfirm.celebrityservice.dtos.CategoryDto;
 import com.celebconfirm.celebrityservice.models.CelebrityCategory;
 import com.celebconfirm.celebrityservice.services.ICategoryService;
 import com.celebconfirm.celebrityservice.services.ICelebrityService;
-import org.springframework.http.HttpStatus;
+import com.celebconfirm.celebrityservice.exceptions.CategoryInUseException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -41,11 +41,9 @@ public class CategoryController {
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteCategory(@PathVariable Long id) {
-        if (categoryService.getCategoryById(id) == null) {
-            return ResponseEntity.notFound().build();
-        }
+        categoryService.getCategoryById(id);
         if (celebrityService.existsByCategoryId(id)) {
-            return ResponseEntity.status(HttpStatus.CONFLICT).build();
+            throw new CategoryInUseException(id);
         }
         categoryService.deleteCategory(id);
         return ResponseEntity.noContent().build();

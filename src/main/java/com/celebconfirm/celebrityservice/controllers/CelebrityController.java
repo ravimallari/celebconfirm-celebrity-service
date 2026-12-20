@@ -6,6 +6,8 @@ import com.celebconfirm.celebrityservice.models.Celebrity;
 import com.celebconfirm.celebrityservice.models.CelebrityCategory;
 import com.celebconfirm.celebrityservice.services.ICategoryService;
 import com.celebconfirm.celebrityservice.services.ICelebrityService;
+import com.celebconfirm.celebrityservice.exceptions.CategoryNotFoundException;
+import com.celebconfirm.celebrityservice.exceptions.InvalidRequestException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -37,43 +39,25 @@ public class CelebrityController {
     @GetMapping("/{id}")
     public ResponseEntity<CelebrityDto> getCelebrityById(@PathVariable Long id) {
         if (id <= 0) {
-            return ResponseEntity.badRequest().build();
+            throw new InvalidRequestException("Celebrity id must be positive");
         }
-        Celebrity celebrity = celebrityService.getCelebrityById(id);
-        if (celebrity == null) {
-            return ResponseEntity.notFound().build();
-        }
-        return ResponseEntity.ok(from(celebrity));
+        return ResponseEntity.ok(from(celebrityService.getCelebrityById(id)));
     }
 
     @PostMapping
     public ResponseEntity<CelebrityDto> createCelebrity(@RequestBody CelebrityDto dto) {
-        Celebrity celebrity = from(dto);
-        if (dto.getCategory() != null && celebrity.getCategory() == null) {
-            return ResponseEntity.badRequest().build();
-        }
-        Celebrity created = celebrityService.createCelebrity(celebrity);
+        Celebrity created = celebrityService.createCelebrity(from(dto));
         return ResponseEntity.created(URI.create("/celebrities/" + created.getId())).body(from(created));
     }
 
     @PutMapping("/{id}")
     public ResponseEntity<CelebrityDto> replaceCelebrity(@PathVariable Long id, @RequestBody CelebrityDto dto) {
-        Celebrity celebrity = from(dto);
-        if (dto.getCategory() != null && celebrity.getCategory() == null) {
-            return ResponseEntity.badRequest().build();
-        }
-        Celebrity replaced = celebrityService.replaceCelebrity(id, celebrity);
-        if (replaced == null) {
-            return ResponseEntity.notFound().build();
-        }
-        return ResponseEntity.ok(from(replaced));
+        return ResponseEntity.ok(from(celebrityService.replaceCelebrity(id, from(dto))));
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteCelebrity(@PathVariable Long id) {
-        if (!celebrityService.deleteCelebrity(id)) {
-            return ResponseEntity.notFound().build();
-        }
+        celebrityService.deleteCelebrity(id);
         return ResponseEntity.noContent().build();
     }
 
@@ -85,7 +69,11 @@ public class CelebrityController {
         celebrity.setBaseRatePerHour(dto.getBaseRatePerHour());
         celebrity.setProfileImageUrl(dto.getProfileImageUrl());
         if (dto.getCategory() != null && dto.getCategory().getId() != null) {
-            celebrity.setCategory(categoryService.getCategoryById(dto.getCategory().getId()));
+            try {
+                celebrity.setCategory(categoryService.getCategoryById(dto.getCategory().getId()));
+            } catch (CategoryNotFoundException e) {
+                throw new InvalidRequestException("Unknown category " + dto.getCategory().getId());
+            }
         }
         return celebrity;
     }
