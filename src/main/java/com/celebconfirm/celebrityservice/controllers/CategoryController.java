@@ -1,6 +1,9 @@
 package com.celebconfirm.celebrityservice.controllers;
 
 import com.celebconfirm.celebrityservice.dtos.CategoryDto;
+import com.celebconfirm.celebrityservice.dtos.CelebrityDto;
+import com.celebconfirm.celebrityservice.mappers.CelebrityMapper;
+import com.celebconfirm.celebrityservice.models.Celebrity;
 import com.celebconfirm.celebrityservice.models.CelebrityCategory;
 import com.celebconfirm.celebrityservice.services.ICategoryService;
 import com.celebconfirm.celebrityservice.services.ICelebrityService;
@@ -29,6 +32,15 @@ public class CategoryController {
         List<CategoryDto> dtos = new ArrayList<>();
         for (CelebrityCategory category : categoryService.getAllCategories()) {
             dtos.add(from(category));
+        }
+        return dtos;
+    }
+
+    @GetMapping("/{id}/celebrities")
+    public List<CelebrityDto> getCelebritiesByCategory(@PathVariable Long id) {
+        List<CelebrityDto> dtos = new ArrayList<>();
+        for (Celebrity celebrity : categoryService.getCelebritiesByCategory(id)) {
+            dtos.add(CelebrityMapper.toDto(celebrity));
         }
         return dtos;
     }

@@ -14,7 +14,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 
 @Service
-@ConditionalOnProperty(name = "celebrity.source", havingValue = "memory", matchIfMissing = true)
+@ConditionalOnProperty(name = "celebrity.source", havingValue = "memory")
 public class InMemoryCelebrityService implements ICelebrityService {
 
     private final Map<Long, Celebrity> store = new ConcurrentHashMap<>();
