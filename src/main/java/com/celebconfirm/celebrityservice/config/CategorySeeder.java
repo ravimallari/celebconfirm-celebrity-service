@@ -21,13 +21,14 @@ public class CategorySeeder implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
+        if (categoryRepo.count() > 0) {
+            return;
+        }
         for (String name : List.of("Actor", "Singer", "Athlete", "Influencer")) {
-            if (!categoryRepo.existsByName(name)) {
-                CelebrityCategory category = new CelebrityCategory();
-                category.setName(name);
-                category.setStatus(Status.ACTIVE);
-                categoryRepo.save(category);
-            }
+            CelebrityCategory category = new CelebrityCategory();
+            category.setName(name);
+            category.setStatus(Status.ACTIVE);
+            categoryRepo.save(category);
         }
     }
 }
