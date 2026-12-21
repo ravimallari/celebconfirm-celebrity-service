@@ -1,9 +1,8 @@
 package com.celebconfirm.celebrityservice.controllers;
 
-import com.celebconfirm.celebrityservice.dtos.CategoryDto;
 import com.celebconfirm.celebrityservice.dtos.CelebrityDto;
+import com.celebconfirm.celebrityservice.mappers.CelebrityMapper;
 import com.celebconfirm.celebrityservice.models.Celebrity;
-import com.celebconfirm.celebrityservice.models.CelebrityCategory;
 import com.celebconfirm.celebrityservice.services.ICategoryService;
 import com.celebconfirm.celebrityservice.services.ICelebrityService;
 import com.celebconfirm.celebrityservice.exceptions.CategoryNotFoundException;
@@ -79,21 +78,6 @@ public class CelebrityController {
     }
 
     private CelebrityDto from(Celebrity celebrity) {
-        CelebrityDto dto = new CelebrityDto();
-        dto.setId(celebrity.getId());
-        dto.setName(celebrity.getName());
-        dto.setBio(celebrity.getBio());
-        dto.setCity(celebrity.getCity());
-        dto.setBaseRatePerHour(celebrity.getBaseRatePerHour());
-        dto.setProfileImageUrl(celebrity.getProfileImageUrl());
-        if (celebrity.getCategory() != null) {
-            CelebrityCategory category = celebrity.getCategory();
-            CategoryDto categoryDto = new CategoryDto();
-            categoryDto.setId(category.getId());
-            categoryDto.setName(category.getName());
-            categoryDto.setDescription(category.getDescription());
-            dto.setCategory(categoryDto);
-        }
-        return dto;
+        return CelebrityMapper.toDto(celebrity);
     }
 }
