@@ -1,4 +1,4 @@
-package com.celebconfirm.celebrityservice.services;
+package com.celebconfirm.celebrityservice.services.marketingcompany;
 
 import com.celebconfirm.celebrityservice.models.MarketingCompany;
 

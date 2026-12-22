@@ -2,7 +2,7 @@ package com.celebconfirm.celebrityservice.controllers;
 
 import com.celebconfirm.celebrityservice.dtos.MarketingCompanyDto;
 import com.celebconfirm.celebrityservice.models.MarketingCompany;
-import com.celebconfirm.celebrityservice.services.IMarketingCompanyService;
+import com.celebconfirm.celebrityservice.services.marketingcompany.IMarketingCompanyService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 

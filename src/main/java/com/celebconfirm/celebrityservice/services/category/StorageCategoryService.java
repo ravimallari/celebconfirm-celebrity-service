@@ -1,4 +1,4 @@
-package com.celebconfirm.celebrityservice.services;
+package com.celebconfirm.celebrityservice.services.category;
 
 import com.celebconfirm.celebrityservice.exceptions.CategoryNotFoundException;
 import com.celebconfirm.celebrityservice.exceptions.InvalidRequestException;

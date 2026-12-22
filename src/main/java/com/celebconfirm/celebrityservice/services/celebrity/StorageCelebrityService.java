@@ -1,4 +1,4 @@
-package com.celebconfirm.celebrityservice.services;
+package com.celebconfirm.celebrityservice.services.celebrity;
 
 import com.celebconfirm.celebrityservice.exceptions.CelebrityNotFoundException;
 import com.celebconfirm.celebrityservice.exceptions.DuplicateEmailException;

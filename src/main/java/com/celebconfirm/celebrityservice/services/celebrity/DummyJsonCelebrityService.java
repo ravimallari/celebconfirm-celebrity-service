@@ -1,4 +1,4 @@
-package com.celebconfirm.celebrityservice.services;
+package com.celebconfirm.celebrityservice.services.celebrity;
 
 import com.celebconfirm.celebrityservice.clients.DummyJsonClient;
 import com.celebconfirm.celebrityservice.dtos.DummyJsonUserDto;
