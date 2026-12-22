@@ -10,6 +10,7 @@ import java.util.UUID;
 public class CelebrityDto {
     private UUID id;
     private String name;
+    private String email;
     private String bio;
     private String city;
     private Double baseRatePerHour;

@@ -61,6 +61,7 @@ public class CelebrityController {
     private Celebrity from(CelebrityDto dto) {
         Celebrity celebrity = new Celebrity();
         celebrity.setName(dto.getName());
+        celebrity.setEmail(dto.getEmail());
         celebrity.setBio(dto.getBio());
         celebrity.setCity(dto.getCity());
         celebrity.setBaseRatePerHour(dto.getBaseRatePerHour());

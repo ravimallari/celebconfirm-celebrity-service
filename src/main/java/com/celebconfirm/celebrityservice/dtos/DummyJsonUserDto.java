@@ -11,6 +11,7 @@ public class DummyJsonUserDto {
     private Long id;
     private String firstName;
     private String lastName;
+    private String email;
     private String image;
     private Company company;
     private Address address;
