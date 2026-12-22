@@ -3,17 +3,18 @@ package com.celebconfirm.celebrityservice.services;
 import com.celebconfirm.celebrityservice.models.Celebrity;
 
 import java.util.List;
+import java.util.UUID;
 
 public interface ICelebrityService {
     List<Celebrity> getAllCelebrities(String city);
 
-    Celebrity getCelebrityById(Long id);
+    Celebrity getCelebrityById(UUID id);
 
     Celebrity createCelebrity(Celebrity celebrity);
 
-    Celebrity replaceCelebrity(Long id, Celebrity celebrity);
+    Celebrity replaceCelebrity(UUID id, Celebrity celebrity);
 
-    void deleteCelebrity(Long id);
+    void deleteCelebrity(UUID id);
 
-    boolean existsByCategoryId(Long categoryId);
+    boolean existsByCategoryId(UUID categoryId);
 }

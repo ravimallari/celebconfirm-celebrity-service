@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.*;
 import java.net.URI;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/categories")
@@ -37,7 +38,7 @@ public class CategoryController {
     }
 
     @GetMapping("/{id}/celebrities")
-    public List<CelebrityDto> getCelebritiesByCategory(@PathVariable Long id) {
+    public List<CelebrityDto> getCelebritiesByCategory(@PathVariable UUID id) {
         List<CelebrityDto> dtos = new ArrayList<>();
         for (Celebrity celebrity : categoryService.getCelebritiesByCategory(id)) {
             dtos.add(CelebrityMapper.toDto(celebrity));
@@ -52,7 +53,7 @@ public class CategoryController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteCategory(@PathVariable Long id) {
+    public ResponseEntity<Void> deleteCategory(@PathVariable UUID id) {
         categoryService.getCategoryById(id);
         if (celebrityService.existsByCategoryId(id)) {
             throw new CategoryInUseException(id);
