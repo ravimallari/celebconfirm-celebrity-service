@@ -1,9 +1,10 @@
-package com.celebconfirm.celebrityservice.services;
+package com.celebconfirm.celebrityservice.services.category;
 
 import com.celebconfirm.celebrityservice.exceptions.CategoryNotFoundException;
 import com.celebconfirm.celebrityservice.models.Celebrity;
 import com.celebconfirm.celebrityservice.models.CelebrityCategory;
 import com.celebconfirm.celebrityservice.models.Status;
+import com.celebconfirm.celebrityservice.services.celebrity.ICelebrityService;
 import jakarta.annotation.PostConstruct;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;

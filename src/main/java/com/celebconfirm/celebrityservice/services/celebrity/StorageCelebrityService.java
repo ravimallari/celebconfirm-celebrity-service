@@ -1,9 +1,11 @@
-package com.celebconfirm.celebrityservice.services;
+package com.celebconfirm.celebrityservice.services.celebrity;
 
 import com.celebconfirm.celebrityservice.exceptions.CelebrityNotFoundException;
+import com.celebconfirm.celebrityservice.exceptions.DuplicateEmailException;
 import com.celebconfirm.celebrityservice.models.Celebrity;
 import com.celebconfirm.celebrityservice.models.Status;
 import com.celebconfirm.celebrityservice.repos.CelebrityRepo;
+import com.celebconfirm.celebrityservice.repos.ProfileRepo;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
@@ -15,9 +17,11 @@ import java.util.UUID;
 public class StorageCelebrityService implements ICelebrityService {
 
     private final CelebrityRepo celebrityRepo;
+    private final ProfileRepo profileRepo;
 
-    public StorageCelebrityService(CelebrityRepo celebrityRepo) {
+    public StorageCelebrityService(CelebrityRepo celebrityRepo, ProfileRepo profileRepo) {
         this.celebrityRepo = celebrityRepo;
+        this.profileRepo = profileRepo;
     }
 
     @Override
@@ -32,6 +36,9 @@ public class StorageCelebrityService implements ICelebrityService {
 
     @Override
     public Celebrity createCelebrity(Celebrity celebrity) {
+        if (profileRepo.existsByEmail(celebrity.getEmail())) {
+            throw new DuplicateEmailException(celebrity.getEmail());
+        }
         celebrity.setStatus(Status.ACTIVE);
         return celebrityRepo.save(celebrity);
     }
@@ -39,7 +46,11 @@ public class StorageCelebrityService implements ICelebrityService {
     @Override
     public Celebrity replaceCelebrity(UUID id, Celebrity celebrity) {
         Celebrity existing = getCelebrityById(id);
+        if (profileRepo.existsByEmailAndIdNot(celebrity.getEmail(), id)) {
+            throw new DuplicateEmailException(celebrity.getEmail());
+        }
         existing.setName(celebrity.getName());
+        existing.setEmail(celebrity.getEmail());
         existing.setBio(celebrity.getBio());
         existing.setCity(celebrity.getCity());
         existing.setBaseRatePerHour(celebrity.getBaseRatePerHour());

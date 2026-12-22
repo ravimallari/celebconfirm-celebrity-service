@@ -14,6 +14,7 @@ public final class CelebrityMapper {
         CelebrityDto dto = new CelebrityDto();
         dto.setId(celebrity.getId());
         dto.setName(celebrity.getName());
+        dto.setEmail(celebrity.getEmail());
         dto.setBio(celebrity.getBio());
         dto.setCity(celebrity.getCity());
         dto.setBaseRatePerHour(celebrity.getBaseRatePerHour());

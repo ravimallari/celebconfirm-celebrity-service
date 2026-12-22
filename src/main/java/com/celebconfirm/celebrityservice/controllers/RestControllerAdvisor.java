@@ -4,9 +4,12 @@ import com.celebconfirm.celebrityservice.dtos.ErrorResponseDto;
 import com.celebconfirm.celebrityservice.exceptions.CategoryInUseException;
 import com.celebconfirm.celebrityservice.exceptions.CategoryNotFoundException;
 import com.celebconfirm.celebrityservice.exceptions.CelebrityNotFoundException;
+import com.celebconfirm.celebrityservice.exceptions.DuplicateEmailException;
 import com.celebconfirm.celebrityservice.exceptions.InvalidRequestException;
+import com.celebconfirm.celebrityservice.exceptions.MarketingCompanyNotFoundException;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -22,7 +25,8 @@ import java.time.Instant;
 @RestControllerAdvice
 public class RestControllerAdvisor {
 
-    @ExceptionHandler({CelebrityNotFoundException.class, CategoryNotFoundException.class})
+    @ExceptionHandler({CelebrityNotFoundException.class, CategoryNotFoundException.class,
+            MarketingCompanyNotFoundException.class})
     public ResponseEntity<ErrorResponseDto> handleNotFound(RuntimeException e, HttpServletRequest request) {
         return build(HttpStatus.NOT_FOUND, e.getMessage(), request);
     }
@@ -32,10 +36,18 @@ public class RestControllerAdvisor {
         return build(HttpStatus.CONFLICT, e.getMessage(), request);
     }
 
-    @ExceptionHandler({InvalidRequestException.class, MethodArgumentTypeMismatchException.class})
+    @ExceptionHandler({InvalidRequestException.class, DuplicateEmailException.class,
+            MethodArgumentTypeMismatchException.class})
     public ResponseEntity<ErrorResponseDto> handleBadRequest(Exception e, HttpServletRequest request) {
-        String message = e instanceof InvalidRequestException ? e.getMessage() : "Invalid value in request";
+        String message = e instanceof MethodArgumentTypeMismatchException ? "Invalid value in request" : e.getMessage();
         return build(HttpStatus.BAD_REQUEST, message, request);
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ErrorResponseDto> handleDataIntegrity(DataIntegrityViolationException e,
+                                                                HttpServletRequest request) {
+        log.warn("Data integrity violation", e);
+        return build(HttpStatus.CONFLICT, "Request conflicts with existing data", request);
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)

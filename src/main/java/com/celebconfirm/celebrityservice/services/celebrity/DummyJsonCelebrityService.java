@@ -1,4 +1,4 @@
-package com.celebconfirm.celebrityservice.services;
+package com.celebconfirm.celebrityservice.services.celebrity;
 
 import com.celebconfirm.celebrityservice.clients.DummyJsonClient;
 import com.celebconfirm.celebrityservice.dtos.DummyJsonUserDto;
@@ -78,6 +78,7 @@ public class DummyJsonCelebrityService implements ICelebrityService {
         celebrity.setId(new UUID(0L, user.getId()));
         celebrity.setName(join(user.getFirstName(), user.getLastName()));
         celebrity.setProfileImageUrl(user.getImage());
+        celebrity.setEmail(user.getEmail());
         if (user.getAddress() != null) {
             celebrity.setCity(user.getAddress().getCity());
         }
@@ -98,6 +99,7 @@ public class DummyJsonCelebrityService implements ICelebrityService {
         user.setFirstName(space < 0 ? name : name.substring(0, space));
         user.setLastName(space < 0 ? "" : name.substring(space + 1));
         user.setImage(celebrity.getProfileImageUrl());
+        user.setEmail(celebrity.getEmail());
         return user;
     }
 

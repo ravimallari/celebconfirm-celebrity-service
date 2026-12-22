@@ -9,9 +9,7 @@ import lombok.Setter;
 @Getter
 @Setter
 @Entity
-public class Celebrity extends BaseModel {
-    private String name;
-
+public class Celebrity extends Profile {
     @Column(length = 1000)
     private String bio;
 
