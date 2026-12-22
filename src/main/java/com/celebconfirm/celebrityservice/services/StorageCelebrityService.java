@@ -8,6 +8,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.UUID;
 
 @Service
 @ConditionalOnProperty(name = "celebrity.source", havingValue = "db", matchIfMissing = true)
@@ -25,7 +26,7 @@ public class StorageCelebrityService implements ICelebrityService {
     }
 
     @Override
-    public Celebrity getCelebrityById(Long id) {
+    public Celebrity getCelebrityById(UUID id) {
         return celebrityRepo.findById(id).orElseThrow(() -> new CelebrityNotFoundException(id));
     }
 
@@ -36,7 +37,7 @@ public class StorageCelebrityService implements ICelebrityService {
     }
 
     @Override
-    public Celebrity replaceCelebrity(Long id, Celebrity celebrity) {
+    public Celebrity replaceCelebrity(UUID id, Celebrity celebrity) {
         Celebrity existing = getCelebrityById(id);
         existing.setName(celebrity.getName());
         existing.setBio(celebrity.getBio());
@@ -48,7 +49,7 @@ public class StorageCelebrityService implements ICelebrityService {
     }
 
     @Override
-    public void deleteCelebrity(Long id) {
+    public void deleteCelebrity(UUID id) {
         if (!celebrityRepo.existsById(id)) {
             throw new CelebrityNotFoundException(id);
         }
@@ -56,7 +57,7 @@ public class StorageCelebrityService implements ICelebrityService {
     }
 
     @Override
-    public boolean existsByCategoryId(Long categoryId) {
+    public boolean existsByCategoryId(UUID categoryId) {
         return celebrityRepo.existsByCategory_Id(categoryId);
     }
 }

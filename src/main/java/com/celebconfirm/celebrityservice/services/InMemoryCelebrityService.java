@@ -11,14 +11,13 @@ import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicLong;
+import java.util.UUID;
 
 @Service
 @ConditionalOnProperty(name = "celebrity.source", havingValue = "memory")
 public class InMemoryCelebrityService implements ICelebrityService {
 
-    private final Map<Long, Celebrity> store = new ConcurrentHashMap<>();
-    private final AtomicLong idGenerator = new AtomicLong();
+    private final Map<UUID, Celebrity> store = new ConcurrentHashMap<>();
 
     @Override
     public List<Celebrity> getAllCelebrities(String city) {
@@ -32,7 +31,7 @@ public class InMemoryCelebrityService implements ICelebrityService {
     }
 
     @Override
-    public Celebrity getCelebrityById(Long id) {
+    public Celebrity getCelebrityById(UUID id) {
         Celebrity celebrity = store.get(id);
         if (celebrity == null) {
             throw new CelebrityNotFoundException(id);
@@ -42,7 +41,7 @@ public class InMemoryCelebrityService implements ICelebrityService {
 
     @Override
     public Celebrity createCelebrity(Celebrity celebrity) {
-        celebrity.setId(idGenerator.incrementAndGet());
+        celebrity.setId(UUID.randomUUID());
         celebrity.setCreatedAt(new Date());
         celebrity.setLastUpdatedAt(new Date());
         celebrity.setStatus(Status.ACTIVE);
@@ -51,7 +50,7 @@ public class InMemoryCelebrityService implements ICelebrityService {
     }
 
     @Override
-    public Celebrity replaceCelebrity(Long id, Celebrity celebrity) {
+    public Celebrity replaceCelebrity(UUID id, Celebrity celebrity) {
         Celebrity existing = getCelebrityById(id);
         celebrity.setId(id);
         celebrity.setCreatedAt(existing.getCreatedAt());
@@ -62,14 +61,14 @@ public class InMemoryCelebrityService implements ICelebrityService {
     }
 
     @Override
-    public void deleteCelebrity(Long id) {
+    public void deleteCelebrity(UUID id) {
         if (store.remove(id) == null) {
             throw new CelebrityNotFoundException(id);
         }
     }
 
     @Override
-    public boolean existsByCategoryId(Long categoryId) {
+    public boolean existsByCategoryId(UUID categoryId) {
         return store.values().stream()
                 .anyMatch(c -> c.getCategory() != null && categoryId.equals(c.getCategory().getId()));
     }

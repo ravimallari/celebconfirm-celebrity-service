@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.*;
 import java.net.URI;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/celebrities")
@@ -36,10 +37,7 @@ public class CelebrityController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<CelebrityDto> getCelebrityById(@PathVariable Long id) {
-        if (id <= 0) {
-            throw new InvalidRequestException("Celebrity id must be positive");
-        }
+    public ResponseEntity<CelebrityDto> getCelebrityById(@PathVariable UUID id) {
         return ResponseEntity.ok(from(celebrityService.getCelebrityById(id)));
     }
 
@@ -50,12 +48,12 @@ public class CelebrityController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<CelebrityDto> replaceCelebrity(@PathVariable Long id, @RequestBody CelebrityDto dto) {
+    public ResponseEntity<CelebrityDto> replaceCelebrity(@PathVariable UUID id, @RequestBody CelebrityDto dto) {
         return ResponseEntity.ok(from(celebrityService.replaceCelebrity(id, from(dto))));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteCelebrity(@PathVariable Long id) {
+    public ResponseEntity<Void> deleteCelebrity(@PathVariable UUID id) {
         celebrityService.deleteCelebrity(id);
         return ResponseEntity.noContent().build();
     }

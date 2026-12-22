@@ -13,14 +13,13 @@ import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicLong;
+import java.util.UUID;
 
 @Service
 @ConditionalOnProperty(name = "celebrity.source", havingValue = "memory")
 public class InMemoryCategoryService implements ICategoryService {
 
-    private final Map<Long, CelebrityCategory> store = new ConcurrentHashMap<>();
-    private final AtomicLong idGenerator = new AtomicLong();
+    private final Map<UUID, CelebrityCategory> store = new ConcurrentHashMap<>();
     private final ICelebrityService celebrityService;
 
     public InMemoryCategoryService(ICelebrityService celebrityService) {
@@ -42,7 +41,7 @@ public class InMemoryCategoryService implements ICategoryService {
     }
 
     @Override
-    public CelebrityCategory getCategoryById(Long id) {
+    public CelebrityCategory getCategoryById(UUID id) {
         CelebrityCategory category = store.get(id);
         if (category == null) {
             throw new CategoryNotFoundException(id);
@@ -52,7 +51,7 @@ public class InMemoryCategoryService implements ICategoryService {
 
     @Override
     public CelebrityCategory createCategory(CelebrityCategory category) {
-        category.setId(idGenerator.incrementAndGet());
+        category.setId(UUID.randomUUID());
         category.setCreatedAt(new Date());
         category.setLastUpdatedAt(new Date());
         category.setStatus(Status.ACTIVE);
@@ -61,7 +60,7 @@ public class InMemoryCategoryService implements ICategoryService {
     }
 
     @Override
-    public List<Celebrity> getCelebritiesByCategory(Long id) {
+    public List<Celebrity> getCelebritiesByCategory(UUID id) {
         getCategoryById(id);
         return celebrityService.getAllCelebrities(null).stream()
                 .filter(c -> c.getCategory() != null && id.equals(c.getCategory().getId()))
@@ -69,7 +68,7 @@ public class InMemoryCategoryService implements ICategoryService {
     }
 
     @Override
-    public void deleteCategory(Long id) {
+    public void deleteCategory(UUID id) {
         if (store.remove(id) == null) {
             throw new CategoryNotFoundException(id);
         }

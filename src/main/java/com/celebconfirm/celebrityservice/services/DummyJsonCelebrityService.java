@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 @Service
 @ConditionalOnProperty(name = "celebrity.source", havingValue = "dummyjson")
@@ -38,8 +39,8 @@ public class DummyJsonCelebrityService implements ICelebrityService {
     }
 
     @Override
-    public Celebrity getCelebrityById(Long id) {
-        DummyJsonUserDto user = client.getUser(id);
+    public Celebrity getCelebrityById(UUID id) {
+        DummyJsonUserDto user = client.getUser(toDummyJsonId(id));
         if (user == null) {
             throw new CelebrityNotFoundException(id);
         }
@@ -52,8 +53,8 @@ public class DummyJsonCelebrityService implements ICelebrityService {
     }
 
     @Override
-    public Celebrity replaceCelebrity(Long id, Celebrity celebrity) {
-        DummyJsonUserDto updated = client.updateUser(id, from(celebrity));
+    public Celebrity replaceCelebrity(UUID id, Celebrity celebrity) {
+        DummyJsonUserDto updated = client.updateUser(toDummyJsonId(id), from(celebrity));
         if (updated == null) {
             throw new CelebrityNotFoundException(id);
         }
@@ -61,20 +62,20 @@ public class DummyJsonCelebrityService implements ICelebrityService {
     }
 
     @Override
-    public void deleteCelebrity(Long id) {
-        if (!client.deleteUser(id)) {
+    public void deleteCelebrity(UUID id) {
+        if (!client.deleteUser(toDummyJsonId(id))) {
             throw new CelebrityNotFoundException(id);
         }
     }
 
     @Override
-    public boolean existsByCategoryId(Long categoryId) {
+    public boolean existsByCategoryId(UUID categoryId) {
         return false;
     }
 
     private Celebrity from(DummyJsonUserDto user) {
         Celebrity celebrity = new Celebrity();
-        celebrity.setId(user.getId());
+        celebrity.setId(new UUID(0L, user.getId()));
         celebrity.setName(join(user.getFirstName(), user.getLastName()));
         celebrity.setProfileImageUrl(user.getImage());
         if (user.getAddress() != null) {
@@ -98,6 +99,14 @@ public class DummyJsonCelebrityService implements ICelebrityService {
         user.setLastName(space < 0 ? "" : name.substring(space + 1));
         user.setImage(celebrity.getProfileImageUrl());
         return user;
+    }
+
+    // DummyJSON ids are numbers, so they live in the low half of a UUID with a zero high half
+    private Long toDummyJsonId(UUID id) {
+        if (id.getMostSignificantBits() != 0L || id.getLeastSignificantBits() <= 0L) {
+            throw new CelebrityNotFoundException(id);
+        }
+        return id.getLeastSignificantBits();
     }
 
     private String join(String first, String last) {

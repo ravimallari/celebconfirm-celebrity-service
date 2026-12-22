@@ -4,15 +4,16 @@ import com.celebconfirm.celebrityservice.models.Celebrity;
 import com.celebconfirm.celebrityservice.models.CelebrityCategory;
 
 import java.util.List;
+import java.util.UUID;
 
 public interface ICategoryService {
     List<CelebrityCategory> getAllCategories();
 
-    CelebrityCategory getCategoryById(Long id);
+    CelebrityCategory getCategoryById(UUID id);
 
     CelebrityCategory createCategory(CelebrityCategory category);
 
-    void deleteCategory(Long id);
+    void deleteCategory(UUID id);
 
-    List<Celebrity> getCelebritiesByCategory(Long id);
+    List<Celebrity> getCelebritiesByCategory(UUID id);
 }

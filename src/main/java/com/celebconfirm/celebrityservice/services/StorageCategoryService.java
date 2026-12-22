@@ -12,6 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 @Service
 @ConditionalOnExpression("'${celebrity.source:db}' != 'memory'")
@@ -29,7 +30,7 @@ public class StorageCategoryService implements ICategoryService {
     }
 
     @Override
-    public CelebrityCategory getCategoryById(Long id) {
+    public CelebrityCategory getCategoryById(UUID id) {
         return categoryRepo.findById(id).orElseThrow(() -> new CategoryNotFoundException(id));
     }
 
@@ -43,7 +44,7 @@ public class StorageCategoryService implements ICategoryService {
     }
 
     @Override
-    public void deleteCategory(Long id) {
+    public void deleteCategory(UUID id) {
         if (!categoryRepo.existsById(id)) {
             throw new CategoryNotFoundException(id);
         }
@@ -52,7 +53,7 @@ public class StorageCategoryService implements ICategoryService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<Celebrity> getCelebritiesByCategory(Long id) {
+    public List<Celebrity> getCelebritiesByCategory(UUID id) {
         return new ArrayList<>(getCategoryById(id).getCelebrities());
     }
 }
