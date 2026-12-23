@@ -11,4 +11,8 @@ import java.util.UUID;
 public interface MarketingCompanyRepo extends JpaRepository<MarketingCompany, UUID> {
 
     List<MarketingCompany> findByIndustryIgnoreCase(String industry);
+
+    List<MarketingCompany> findByLocationIgnoreCase(String location);
+
+    List<MarketingCompany> findByIndustryIgnoreCaseAndLocationIgnoreCase(String industry, String location);
 }

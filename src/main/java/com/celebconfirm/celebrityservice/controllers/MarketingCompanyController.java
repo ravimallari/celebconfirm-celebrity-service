@@ -22,9 +22,10 @@ public class MarketingCompanyController {
     }
 
     @GetMapping
-    public List<MarketingCompanyDto> getAllMarketingCompanies(@RequestParam(required = false) String industry) {
+    public List<MarketingCompanyDto> getAllMarketingCompanies(@RequestParam(required = false) String industry,
+                                                              @RequestParam(required = false) String location) {
         List<MarketingCompanyDto> dtos = new ArrayList<>();
-        for (MarketingCompany company : marketingCompanyService.getAllMarketingCompanies(industry)) {
+        for (MarketingCompany company : marketingCompanyService.getAllMarketingCompanies(industry, location)) {
             dtos.add(from(company));
         }
         return dtos;
@@ -58,6 +59,11 @@ public class MarketingCompanyController {
         company.setEmail(dto.getEmail());
         company.setIndustry(dto.getIndustry());
         company.setWebsite(dto.getWebsite());
+        company.setContactPerson(dto.getContactPerson());
+        company.setContactPhone(dto.getContactPhone());
+        company.setLocation(dto.getLocation());
+        company.setDescription(dto.getDescription());
+        company.setEmployeeCount(dto.getEmployeeCount());
         return company;
     }
 
@@ -68,6 +74,11 @@ public class MarketingCompanyController {
         dto.setEmail(company.getEmail());
         dto.setIndustry(company.getIndustry());
         dto.setWebsite(company.getWebsite());
+        dto.setContactPerson(company.getContactPerson());
+        dto.setContactPhone(company.getContactPhone());
+        dto.setLocation(company.getLocation());
+        dto.setDescription(company.getDescription());
+        dto.setEmployeeCount(company.getEmployeeCount());
         return dto;
     }
 }

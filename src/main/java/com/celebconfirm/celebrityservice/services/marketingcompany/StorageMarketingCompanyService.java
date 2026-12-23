@@ -1,6 +1,7 @@
 package com.celebconfirm.celebrityservice.services.marketingcompany;
 
 import com.celebconfirm.celebrityservice.exceptions.DuplicateEmailException;
+import com.celebconfirm.celebrityservice.exceptions.InvalidRequestException;
 import com.celebconfirm.celebrityservice.exceptions.MarketingCompanyNotFoundException;
 import com.celebconfirm.celebrityservice.models.MarketingCompany;
 import com.celebconfirm.celebrityservice.models.Status;
@@ -23,8 +24,14 @@ public class StorageMarketingCompanyService implements IMarketingCompanyService 
     }
 
     @Override
-    public List<MarketingCompany> getAllMarketingCompanies(String industry) {
-        return industry == null ? marketingCompanyRepo.findAll() : marketingCompanyRepo.findByIndustryIgnoreCase(industry);
+    public List<MarketingCompany> getAllMarketingCompanies(String industry, String location) {
+        if (industry != null && location != null) {
+            return marketingCompanyRepo.findByIndustryIgnoreCaseAndLocationIgnoreCase(industry, location);
+        }
+        if (industry != null) {
+            return marketingCompanyRepo.findByIndustryIgnoreCase(industry);
+        }
+        return location != null ? marketingCompanyRepo.findByLocationIgnoreCase(location) : marketingCompanyRepo.findAll();
     }
 
     @Override
@@ -34,6 +41,7 @@ public class StorageMarketingCompanyService implements IMarketingCompanyService 
 
     @Override
     public MarketingCompany createMarketingCompany(MarketingCompany company) {
+        validate(company);
         if (profileRepo.existsByEmail(company.getEmail())) {
             throw new DuplicateEmailException(company.getEmail());
         }
@@ -44,6 +52,7 @@ public class StorageMarketingCompanyService implements IMarketingCompanyService 
     @Override
     public MarketingCompany replaceMarketingCompany(UUID id, MarketingCompany company) {
         MarketingCompany existing = getMarketingCompanyById(id);
+        validate(company);
         if (profileRepo.existsByEmailAndIdNot(company.getEmail(), id)) {
             throw new DuplicateEmailException(company.getEmail());
         }
@@ -51,6 +60,11 @@ public class StorageMarketingCompanyService implements IMarketingCompanyService 
         existing.setEmail(company.getEmail());
         existing.setIndustry(company.getIndustry());
         existing.setWebsite(company.getWebsite());
+        existing.setContactPerson(company.getContactPerson());
+        existing.setContactPhone(company.getContactPhone());
+        existing.setLocation(company.getLocation());
+        existing.setDescription(company.getDescription());
+        existing.setEmployeeCount(company.getEmployeeCount());
         return marketingCompanyRepo.save(existing);
     }
 
@@ -60,5 +74,11 @@ public class StorageMarketingCompanyService implements IMarketingCompanyService 
             throw new MarketingCompanyNotFoundException(id);
         }
         marketingCompanyRepo.deleteById(id);
+    }
+
+    private void validate(MarketingCompany company) {
+        if (company.getEmployeeCount() != null && company.getEmployeeCount() < 1) {
+            throw new InvalidRequestException("Employee count must be at least 1");
+        }
     }
 }
