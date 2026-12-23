@@ -1,12 +1,15 @@
 package com.celebconfirm.celebrityservice.controllers;
 
 import com.celebconfirm.celebrityservice.dtos.ErrorResponseDto;
+import com.celebconfirm.celebrityservice.exceptions.BookingNotFoundException;
 import com.celebconfirm.celebrityservice.exceptions.CategoryInUseException;
 import com.celebconfirm.celebrityservice.exceptions.CategoryNotFoundException;
 import com.celebconfirm.celebrityservice.exceptions.CelebrityNotFoundException;
 import com.celebconfirm.celebrityservice.exceptions.DuplicateEmailException;
+import com.celebconfirm.celebrityservice.exceptions.InvalidBookingTransitionException;
 import com.celebconfirm.celebrityservice.exceptions.InvalidRequestException;
 import com.celebconfirm.celebrityservice.exceptions.MarketingCompanyNotFoundException;
+import com.celebconfirm.celebrityservice.exceptions.ProfileHasBookingsException;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -26,13 +29,14 @@ import java.time.Instant;
 public class RestControllerAdvisor {
 
     @ExceptionHandler({CelebrityNotFoundException.class, CategoryNotFoundException.class,
-            MarketingCompanyNotFoundException.class})
+            MarketingCompanyNotFoundException.class, BookingNotFoundException.class})
     public ResponseEntity<ErrorResponseDto> handleNotFound(RuntimeException e, HttpServletRequest request) {
         return build(HttpStatus.NOT_FOUND, e.getMessage(), request);
     }
 
-    @ExceptionHandler(CategoryInUseException.class)
-    public ResponseEntity<ErrorResponseDto> handleConflict(CategoryInUseException e, HttpServletRequest request) {
+    @ExceptionHandler({CategoryInUseException.class, InvalidBookingTransitionException.class,
+            ProfileHasBookingsException.class})
+    public ResponseEntity<ErrorResponseDto> handleConflict(RuntimeException e, HttpServletRequest request) {
         return build(HttpStatus.CONFLICT, e.getMessage(), request);
     }
 

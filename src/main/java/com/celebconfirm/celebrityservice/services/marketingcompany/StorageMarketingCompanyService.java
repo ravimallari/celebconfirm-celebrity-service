@@ -3,8 +3,10 @@ package com.celebconfirm.celebrityservice.services.marketingcompany;
 import com.celebconfirm.celebrityservice.exceptions.DuplicateEmailException;
 import com.celebconfirm.celebrityservice.exceptions.InvalidRequestException;
 import com.celebconfirm.celebrityservice.exceptions.MarketingCompanyNotFoundException;
+import com.celebconfirm.celebrityservice.exceptions.ProfileHasBookingsException;
 import com.celebconfirm.celebrityservice.models.MarketingCompany;
 import com.celebconfirm.celebrityservice.models.Status;
+import com.celebconfirm.celebrityservice.repos.BookingRepo;
 import com.celebconfirm.celebrityservice.repos.MarketingCompanyRepo;
 import com.celebconfirm.celebrityservice.repos.ProfileRepo;
 import org.springframework.stereotype.Service;
@@ -17,10 +19,13 @@ public class StorageMarketingCompanyService implements IMarketingCompanyService 
 
     private final MarketingCompanyRepo marketingCompanyRepo;
     private final ProfileRepo profileRepo;
+    private final BookingRepo bookingRepo;
 
-    public StorageMarketingCompanyService(MarketingCompanyRepo marketingCompanyRepo, ProfileRepo profileRepo) {
+    public StorageMarketingCompanyService(MarketingCompanyRepo marketingCompanyRepo, ProfileRepo profileRepo,
+                                          BookingRepo bookingRepo) {
         this.marketingCompanyRepo = marketingCompanyRepo;
         this.profileRepo = profileRepo;
+        this.bookingRepo = bookingRepo;
     }
 
     @Override
@@ -72,6 +77,9 @@ public class StorageMarketingCompanyService implements IMarketingCompanyService 
     public void deleteMarketingCompany(UUID id) {
         if (!marketingCompanyRepo.existsById(id)) {
             throw new MarketingCompanyNotFoundException(id);
+        }
+        if (bookingRepo.existsByMarketingCompany_Id(id)) {
+            throw new ProfileHasBookingsException(id);
         }
         marketingCompanyRepo.deleteById(id);
     }

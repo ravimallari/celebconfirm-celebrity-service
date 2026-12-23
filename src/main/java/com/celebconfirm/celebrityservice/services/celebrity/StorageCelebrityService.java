@@ -2,8 +2,10 @@ package com.celebconfirm.celebrityservice.services.celebrity;
 
 import com.celebconfirm.celebrityservice.exceptions.CelebrityNotFoundException;
 import com.celebconfirm.celebrityservice.exceptions.DuplicateEmailException;
+import com.celebconfirm.celebrityservice.exceptions.ProfileHasBookingsException;
 import com.celebconfirm.celebrityservice.models.Celebrity;
 import com.celebconfirm.celebrityservice.models.Status;
+import com.celebconfirm.celebrityservice.repos.BookingRepo;
 import com.celebconfirm.celebrityservice.repos.CelebrityRepo;
 import com.celebconfirm.celebrityservice.repos.ProfileRepo;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -18,10 +20,13 @@ public class StorageCelebrityService implements ICelebrityService {
 
     private final CelebrityRepo celebrityRepo;
     private final ProfileRepo profileRepo;
+    private final BookingRepo bookingRepo;
 
-    public StorageCelebrityService(CelebrityRepo celebrityRepo, ProfileRepo profileRepo) {
+    public StorageCelebrityService(CelebrityRepo celebrityRepo, ProfileRepo profileRepo,
+                                   BookingRepo bookingRepo) {
         this.celebrityRepo = celebrityRepo;
         this.profileRepo = profileRepo;
+        this.bookingRepo = bookingRepo;
     }
 
     @Override
@@ -63,6 +68,9 @@ public class StorageCelebrityService implements ICelebrityService {
     public void deleteCelebrity(UUID id) {
         if (!celebrityRepo.existsById(id)) {
             throw new CelebrityNotFoundException(id);
+        }
+        if (bookingRepo.existsByCelebrity_Id(id)) {
+            throw new ProfileHasBookingsException(id);
         }
         celebrityRepo.deleteById(id);
     }
