@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.UUID;
 
 public interface IMarketingCompanyService {
-    List<MarketingCompany> getAllMarketingCompanies(String industry);
+    List<MarketingCompany> getAllMarketingCompanies(String industry, String location);
 
     MarketingCompany getMarketingCompanyById(UUID id);
 

@@ -13,4 +13,9 @@ public class MarketingCompanyDto {
     private String email;
     private String industry;
     private String website;
+    private String contactPerson;
+    private String contactPhone;
+    private String location;
+    private String description;
+    private Integer employeeCount;
 }
