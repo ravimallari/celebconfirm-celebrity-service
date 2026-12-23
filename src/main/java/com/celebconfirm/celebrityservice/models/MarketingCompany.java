@@ -2,8 +2,11 @@ package com.celebconfirm.celebrityservice.models;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.OneToMany;
 import lombok.Getter;
 import lombok.Setter;
+
+import java.util.List;
 
 @Getter
 @Setter
@@ -19,4 +22,7 @@ public class MarketingCompany extends Profile {
     private String description;
 
     private Integer employeeCount;
+
+    @OneToMany(mappedBy = "marketingCompany")
+    private List<Booking> bookings;
 }
